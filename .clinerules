@@ -1,0 +1,9 @@
+# .clinerules - W3iOSEngine
+
+## Nguyên tắc & Quy tắc hoạt động
+1. **Bảo vệ dự án gốc:** KHÔNG BAO GIỜ chỉnh sửa, di chuyển hoặc xóa bất kỳ file nào trong thư mục `~/W3AndroidEngine`. Thư mục đó chỉ dùng để đọc, tham chiếu và đồng bộ code logic (Core, Parsers, Lua).
+2. **Quản lý mã nguồn & Build Artifacts:** Bỏ qua hoàn toàn các thư mục `build/`, `.gradle/`, `DerivedData/`, `.DS_Store` bằng cách tuân thủ `.gitignore`.
+3. **Tech Stack chuẩn iOS:**
+   - Sử dụng **MobiVM** (phiên bản 2.3.24+) để biên dịch Java bytecode thành native ARM64 trên iOS.
+   - Sử dụng **MetalANGLE / MetalANGLEKit** (tiêu chuẩn của libGDX 1.14.x) để ánh xạ các lệnh OpenGL ES sang Metal, đảm bảo hiệu năng đồ họa tối ưu trên iOS.
+4. **Xử lý Native / JNI:** Các thư viện C/C++ (như Lua 5.3.6 và libm từ module `:lua`) phải được biên dịch chéo (cross-compile) tĩnh sang iOS framework/static library thông qua CMake thay vì dùng các file `.so` của Android.
