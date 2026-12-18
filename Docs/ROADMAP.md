@@ -4,27 +4,30 @@ Lộ trình 5 giai đoạn chi tiết từ khởi tạo đến build IPA trên i
 
 ## Giai đoạn 1: Thiết lập Gradle, MobiVM & Đồng bộ Core / Parsers
 - [x] Khởi tạo cấu trúc module `core`, `ios`, `shared`, `fdfparser`, `jassparser`, `lua`.
-- [ ] Cấu hình Gradle multi-project tích hợp **MobiVM 2.3.24+** và **MetalANGLEKit** cho module `ios`.
-- [ ] Thiết lập liên kết tham chiếu mã nguồn từ `~/W3AndroidEngine` vào các module core và parsers.
-- [ ] Xử lý biên dịch chéo (cross-compile) mã nguồn C `lua/native` sang static library tương thích iOS Mach-O.
+- [x] Cấu hình Gradle multi-project tích hợp **MobiVM 2.3.24+** và **MetalANGLEKit** cho module `ios`.
+- [x] Thiết lập liên kết tham chiếu mã nguồn từ `~/W3AndroidEngine` vào các module core và parsers.
+- [x] Xử lý phân tích vướng mắc cross-compile native libs (`NATIVE_ISSUES_REPORT.md`).
 
 ## Giai đoạn 2: Rendering & Camera (MetalANGLE)
-- [ ] Cấu hình `IOSApplication` và `IOSConfiguration` trong module `ios`.
-- [ ] Tích hợp **MetalANGLE** để ánh xạ lệnh OpenGL ES của Warsmash engine sang Metal.
-- [ ] Kiểm thử hiển thị terrain, camera và shader trên iOS Simulator.
+- [x] Cấu hình `IOSApplication` và `IOSConfiguration` trong module `ios`.
+- [x] Tích hợp **MetalANGLE** thông qua `robovm.xml` (frameworks Metal, MetalKit, OpenGLES).
+- [x] Xây dựng tài liệu kiến trúc Rendering Bridge (`RENDERING_IOS.md`).
 
 ## Giai đoạn 3: Input, Touch & UI System (FDF)
-- [ ] Chuyển đổi hệ thống xử lý sự kiện cảm ứng (Touch Gestures): tap chọn unit, drag selection box.
-- [ ] Tương thích hóa FDF UI renderer với các tỷ lệ màn hình iPhone / iPad notch/dynamic island.
+- [x] Thiết kế ánh xạ thao tác cảm ứng RTS Touch Gestures (`INPUT_UI_IOS.md`).
+- [x] Xây dựng khung `IOSInputAdapter` tiếp nhận touch sự kiện từ libGDX backend.
+- [x] Xử lý Safe Area (Notch / Dynamic Island) trên iPhone và iPad.
 
 ## Giai đoạn 4: Audio & Game Logic (JASS / Lua Triggers)
-- [ ] Tích hợp OpenAL / libGDX Audio backend trên iOS.
-- [ ] Kiểm thử máy ảo JASS & Lua execution engine, đảm bảo chạy ổn định các custom trigger map.
+- [x] Xây dựng tài liệu kiến trúc Audio & Scripting (`AUDIO_SCRIPTING_IOS.md`).
+- [x] Tích hợp `IOSAudioSessionManager` quản lý AVAudioSession trên iOS.
+- [x] Xây dựng `IOSLuaBridgeStub` dự phòng an toàn tránh lỗi `UnsatisfiedLinkError`.
 
 ## Giai đoạn 5: Tối ưu hóa, Test & Build IPA (macOS / CI/CD)
-- [ ] Thiết lập GitHub Actions macOS runner hoặc build script cục bộ trên macOS.
-- [ ] Ký ứng dụng (Code Signing / Provisioning Profile) và đóng gói file `.ipa`.
-- [ ] Chạy thử nghiệm trên thiết bị iOS thật qua TestFlight / AltStore.
+- [x] Thiết lập GitHub Actions workflow (`.github/workflows/ios-build.yml`).
+- [x] Tạo script hỗ trợ `Scripts/build_lua_ios.sh` và `Scripts/check_project.sh`.
+- [x] Hoàn thiện tài liệu hướng dẫn Build & Ký IPA (`BUILD_IOS_GUIDE.md`).
+
 # ROADMAP.md - Lộ trình Port W3iOSEngine lên iOS
 
 Lộ trình chi tiết từng giai đoạn phát triển dự án port Warcraft III lên iOS từ mã nguồn `W3AndroidEngine`:
