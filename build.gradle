@@ -1,0 +1,97 @@
+buildscript {
+    repositories {
+        mavenLocal()
+        mavenCentral()
+        google()
+        gradlePluginPortal()
+        maven { url = "https://jitpack.io" }
+    }
+    dependencies {
+        classpath "com.mobidevelop.robovm:robovm-gradle-plugin:2.3.24"
+    }
+}
+
+allprojects {
+    apply plugin: "eclipse"
+    apply plugin: "idea"
+
+    version = '1.0'
+    ext {
+        appName = "warsmash-ios"
+        gdxVersion = '1.14.2'
+        mobivmVersion = '2.3.24'
+        antlrVersion = '4.13.2'
+        xstreamVersion = '1.4.21'
+        guavaVersion = '33.8.0-jre'
+        commonsCompressVersion = '1.28.0'
+        commonsIoVersion = '2.22.0'
+    }
+
+    repositories {
+        mavenLocal()
+        mavenCentral()
+        google()
+        gradlePluginPortal()
+        maven { url = "https://jitpack.io" }
+    }
+}
+
+project(":shared") {
+    apply plugin: "java-library"
+    sourceSets.main.java.srcDirs = ["../W3AndroidEngine/shared/src"]
+}
+
+project(":fdfparser") {
+    apply plugin: "java-library"
+    sourceSets.main.java.srcDirs = ["../W3AndroidEngine/fdfparser/src", "../W3AndroidEngine/fdfparser/build/generated-src/antlr/main"]
+    dependencies {
+        api "org.antlr:antlr4-runtime:$antlrVersion"
+    }
+}
+
+project(":jassparser") {
+    apply plugin: "java-library"
+    sourceSets.main.java.srcDirs = ["../W3AndroidEngine/jassparser/src", "../W3AndroidEngine/jassparser/build/generated-src/antlr/main"]
+    dependencies {
+        api "org.antlr:antlr4-runtime:$antlrVersion"
+    }
+}
+
+project(":lua") {
+    apply plugin: "java-library"
+    sourceSets.main.java.srcDirs = ["../W3AndroidEngine/lua/src"]
+}
+
+project(":core") {
+    apply plugin: "java-library"
+    sourceSets.main.java.srcDirs = ["../W3AndroidEngine/core/src"]
+    sourceSets.main.resources.srcDirs = ["../W3AndroidEngine/core/assets"]
+
+    dependencies {
+        api project(":shared")
+        api project(":fdfparser")
+        api project(":jassparser")
+        implementation project(":lua")
+        api "com.badlogicgames.gdx:gdx:$gdxVersion"
+        api "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
+        api "com.google.guava:guava:$guavaVersion"
+        api "org.apache.commons:commons-compress:$commonsCompressVersion"
+        api "commons-io:commons-io:$commonsIoVersion"
+    }
+}
+
+project(":ios") {
+    apply plugin: "java-library"
+    apply plugin: "com.mobidevelop.robovm"
+
+    sourceSets.main.java.srcDirs = ["src"]
+
+    dependencies {
+        implementation project(":core")
+        api "com.badlogicgames.gdx:gdx-backend-robovm:$gdxVersion"
+        api "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-ios"
+        api "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-ios"
+        api "com.mobidevelop.robovm:robovm-rt:$mobivmVersion"
+        api "com.mobidevelop.robovm:robovm-cocoatouch:$mobivmVersion"
+    }
+}
