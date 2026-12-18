@@ -13,6 +13,10 @@ public class IOSLauncher extends IOSApplication.Delegate {
         IOSApplicationConfiguration config = new IOSApplicationConfiguration();
         config.useAccelerometer = false;
         config.useCompass = false;
+        // Kích hoạt colorDepth 32-bit và antialiasing tối ưu cho MetalANGLE trên iOS
+        config.colorBufferBits = 32;
+        config.useImmersiveMode = true;
+        config.hdpiEnabled = true;
         return new IOSApplication(new WarsmashGdxGame(), config);
     }
 
@@ -22,3 +26,4 @@ public class IOSLauncher extends IOSApplication.Delegate {
         pool.close();
     }
 }
+
