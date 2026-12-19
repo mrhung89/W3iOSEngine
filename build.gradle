@@ -112,3 +112,7 @@ task generateGrammarSource {
     }
 }
 
+
+ext {
+    w3packerVersion = 'w3-packer-0.2.1'
+}
