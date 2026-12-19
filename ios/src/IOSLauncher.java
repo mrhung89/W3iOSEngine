@@ -5,7 +5,8 @@ import org.robovm.apple.uikit.UIApplication;
 
 import com.badlogic.gdx.backends.iosrobovm.IOSApplication;
 import com.badlogic.gdx.backends.iosrobovm.IOSApplicationConfiguration;
-import com.etheller.warsmash.WarsmashGdxGame;
+import com.etheller.warsmash.WarsmashPreviewApplication; // Dùng preview app làm ví dụ tạm thời
+import com.etheller.warsmash.units.DataTable;
 
 public class IOSLauncher extends IOSApplication.Delegate {
     @Override
@@ -13,11 +14,8 @@ public class IOSLauncher extends IOSApplication.Delegate {
         IOSApplicationConfiguration config = new IOSApplicationConfiguration();
         config.useAccelerometer = false;
         config.useCompass = false;
-        // Kích hoạt colorDepth 32-bit và antialiasing tối ưu cho MetalANGLE trên iOS
-        config.colorBufferBits = 32;
-        config.useImmersiveMode = true;
-        config.hdpiEnabled = true;
-        return new IOSApplication(new WarsmashGdxGame(), config);
+        // Các thuộc tính đã loại bỏ vì không tồn tại trong IOSApplicationConfiguration
+        return new IOSApplication(new WarsmashPreviewApplication(new DataTable()), config);
     }
 
     public static void main(String[] argv) {
