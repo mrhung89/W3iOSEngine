@@ -5,8 +5,9 @@ import org.robovm.apple.uikit.UIApplication;
 
 import com.badlogic.gdx.backends.iosrobovm.IOSApplication;
 import com.badlogic.gdx.backends.iosrobovm.IOSApplicationConfiguration;
-import com.etheller.warsmash.WarsmashPreviewApplication; // Dùng preview app làm ví dụ tạm thời
+import com.etheller.warsmash.WarsmashPreviewApplication;
 import com.etheller.warsmash.units.DataTable;
+import com.etheller.warsmash.util.StringBundle;
 
 public class IOSLauncher extends IOSApplication.Delegate {
     @Override
@@ -14,8 +15,8 @@ public class IOSLauncher extends IOSApplication.Delegate {
         IOSApplicationConfiguration config = new IOSApplicationConfiguration();
         config.useAccelerometer = false;
         config.useCompass = false;
-        // Các thuộc tính đã loại bỏ vì không tồn tại trong IOSApplicationConfiguration
-        return new IOSApplication(new WarsmashPreviewApplication(new DataTable()), config);
+        // Khởi tạo với StringBundle.EMPTY để thỏa mãn constructor DataTable
+        return new IOSApplication(new WarsmashPreviewApplication(new DataTable(StringBundle.EMPTY)), config);
     }
 
     public static void main(String[] argv) {
