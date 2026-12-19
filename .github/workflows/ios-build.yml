@@ -83,22 +83,31 @@ jobs:
       - name: Package Simulator App
         if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.package_simulator_app == true) }}
         run: |
-          cd W3iOSEngine/ios/build/robovm/
-          if find . -maxdepth 1 -name "*.app" -print -quit | grep -q .; then
-            zip -r warsmash-ios-sim.zip *.app
-          else
-            echo "No .app found in $(pwd)"
+          # Tìm kiếm thư mục robovm và file .app
+          SEARCH_PATH="."
+          APP_DIR=$(find $SEARCH_PATH -type d -name "robovm" | head -n 1)
+          
+          if [ -z "$APP_DIR" ]; then
+            echo "Error: Directory 'robovm' not found. Current directory: $(pwd)"
+            ls -R $SEARCH_PATH | grep "\.app" || echo "No .app files found in tree"
+            exit 1
+          fi
+          
+          echo "Found robovm directory at: $APP_DIR"
+          cd "$APP_DIR"
+          
+          APP_FILE=$(find . -maxdepth 2 -name "*.app" | head -n 1)
+          if [ -z "$APP_FILE" ]; then
+            echo "Error: No .app file found in $APP_DIR"
             ls -R
             exit 1
           fi
-      
-      - name: Upload Simulator Artifact
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.package_simulator_app == true) }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: warsmash-ios-simulator-app
-          path: W3iOSEngine/ios/build/robovm/warsmash-ios-sim.zip
-          if-no-files-found: warn
+          
+          echo "Found .app file: $APP_FILE"
+          zip -r warsmash-ios-sim.zip "$APP_FILE"
+          # Di chuyển về workspace để artifact upload có thể lấy được
+          mv warsmash-ios-sim.zip ../../../../
+
 
   create-ipa:
     needs: build
@@ -157,3 +166,11 @@ jobs:
       - name: Cleanup Keychain
         if: always()
         run: security delete-keychain build.keychain || true
+
+      - name: Upload Simulator Artifact
+        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.package_simulator_app == true) }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: warsmash-ios-simulator-app
+          path: warsmash-ios-sim.zip
+          if-no-files-found: warn
