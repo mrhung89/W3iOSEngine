@@ -4,12 +4,13 @@ include 'core', 'shared', 'fdfparser', 'jassparser', 'lua', 'ios'
 
 def androidEngineEnv = System.getenv('W3_ANDROID_ENGINE_DIR')
 def androidEngineDir = (androidEngineEnv != null && !androidEngineEnv.trim().isEmpty())
-    ? file(androidEngineEnv)
-    : file('../W3AndroidEngine')
+    ? new File(androidEngineEnv)
+    : new File(rootDir, '../W3AndroidEngine').canonicalFile
 
 ['core', 'shared', 'fdfparser', 'jassparser', 'lua'].each { name ->
     def targetDir = new File(androidEngineDir, name)
-    if (targetDir.exists()) {
-        project(":${name}").projectDir = targetDir
+    if (!targetDir.isDirectory()) {
+        throw new GradleException("Missing Android engine module dir: ${targetDir.absolutePath}")
     }
+    project(":${name}").projectDir = targetDir
 }
