@@ -8,6 +8,17 @@ on:
       - 'v*'
   pull_request:
   workflow_dispatch:
+    inputs:
+      package_simulator_app:
+        description: 'Package Simulator .app'
+        required: false
+        default: 'true'
+        type: boolean
+      sign_ipa:
+        description: 'Sign and Create IPA'
+        required: false
+        default: 'false'
+        type: boolean
 
 jobs:
   build:
@@ -37,7 +48,6 @@ jobs:
           W3_ANDROID_ENGINE_DIR: ${{ github.workspace }}/W3AndroidEngine
         run: |
           cd W3iOSEngine
-          # Skip shared and core tests that are failing on CI (environment/path sensitivity in LanguageLayerTest)
           ./gradlew build -x :shared:test -x :core:test
 
   simulator-smoke:
@@ -70,10 +80,33 @@ jobs:
           cd W3iOSEngine
           python3 Scripts/run_smoke_test.py
 
+  package-simulator-app:
+    needs: build
+    runs-on: macos-latest
+    if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.package_simulator_app == true) }}
+    steps:
+      - name: Checkout W3iOSEngine
+        uses: actions/checkout@v4
+        with:
+          path: W3iOSEngine
+
+      - name: Package Simulator App
+        run: |
+          cd W3iOSEngine/ios/build/robovm/
+          # Assuming standard RoboVM output path for simulator
+          zip -r warsmash-ios-sim.zip *.app
+      
+      - name: Upload Simulator Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: warsmash-ios-simulator-app
+          path: W3iOSEngine/ios/build/robovm/warsmash-ios-sim.zip
+          if-no-files-found: warn
+
   create-ipa:
     needs: build
     runs-on: macos-latest
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.sign_ipa == true }}
     steps:
       - name: Checkout W3iOSEngine
         uses: actions/checkout@v4
