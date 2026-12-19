@@ -83,30 +83,21 @@ jobs:
       - name: Package Simulator App
         if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.package_simulator_app == true) }}
         run: |
-          WORKSPACE=${GITHUB_WORKSPACE:-..}
-          APP_DIR=$(find "$WORKSPACE" -maxdepth 5 -type d -name "robovm" | head -n 1)
+          WORKSPACE=${GITHUB_WORKSPACE}/W3iOSEngine
+          # Search for *.app in ios/build recursively
+          APP_FILE=$(find "$WORKSPACE/ios/build" -name "*.app" | head -n 1)
           
-          if [ -z "$APP_DIR" ]; then
-            echo "Error: Directory 'robovm' not found."
-            ls -la "$WORKSPACE"
-            ls -la "$WORKSPACE/W3iOSEngine/ios/build" || true
-            exit 1
-          fi
-          
-          cd "$APP_DIR"
-          APP_FILE=$(find . -maxdepth 2 -name "*.app" | head -n 1)
           if [ -z "$APP_FILE" ]; then
-            echo "Error: No .app file found in $APP_DIR"
-            ls -R "$APP_DIR"
-            exit 0 # Gated: don't fail smoke test if app is missing
+            echo "No .app found in $WORKSPACE/ios/build. Skipping packaging."
+            exit 0
           fi
           
           echo "Found .app file: $APP_FILE"
           zip -r warsmash-ios-sim.zip "$APP_FILE"
-          mv warsmash-ios-sim.zip "$WORKSPACE/warsmash-ios-sim.zip"
+          mv warsmash-ios-sim.zip "$GITHUB_WORKSPACE/warsmash-ios-sim.zip"
 
       - name: Upload Simulator Artifact
-        if: ${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.package_simulator_app == true)) && hashFiles('**/warsmash-ios-sim.zip') != '' }}
+        if: ${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.package_simulator_app == true)) && hashFiles('warsmash-ios-sim.zip') != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: warsmash-ios-simulator-app
