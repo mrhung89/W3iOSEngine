@@ -14,7 +14,8 @@ jobs:
       - name: Checkout W3AndroidEngine
         uses: actions/checkout@v4
         with:
-          repository: mrhung89/W3AndroidEngine # Change this to your actual Android engine repo
+          repository: mrhung89/W3AndroidEngine
+          ref: main
           path: W3AndroidEngine
           token: ${{ secrets.GH_PAT }}
 
