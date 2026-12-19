@@ -79,24 +79,21 @@ jobs:
         run: |
           cd W3iOSEngine
           python3 Scripts/run_smoke_test.py
-
-  package-simulator-app:
-    needs: build
-    runs-on: macos-latest
-    if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.package_simulator_app == true) }}
-    steps:
-      - name: Checkout W3iOSEngine
-        uses: actions/checkout@v4
-        with:
-          path: W3iOSEngine
-
+      
       - name: Package Simulator App
+        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.package_simulator_app == true) }}
         run: |
           cd W3iOSEngine/ios/build/robovm/
-          # Assuming standard RoboVM output path for simulator
-          zip -r warsmash-ios-sim.zip *.app
+          if find . -maxdepth 1 -name "*.app" -print -quit | grep -q .; then
+            zip -r warsmash-ios-sim.zip *.app
+          else
+            echo "No .app found in $(pwd)"
+            ls -R
+            exit 1
+          fi
       
       - name: Upload Simulator Artifact
+        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.package_simulator_app == true) }}
         uses: actions/upload-artifact@v4
         with:
           name: warsmash-ios-simulator-app
