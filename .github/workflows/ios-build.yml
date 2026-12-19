@@ -60,12 +60,24 @@ jobs:
         env:
           W3_ANDROID_ENGINE_DIR: ${{ github.workspace }}/W3AndroidEngine
         run: |
-          # Boot simulator
-          xcrun simctl list devices available
-          DEVICE=$(xcrun simctl list devices available iPhone | grep -v 'Unavailable' | head -1 | sed 's/.*(\(.*\)).*/\1/')
-          echo "Booting device: $DEVICE"
-          xcrun simctl boot $DEVICE || true
+          # Boot simulator correctly
+          SIM_ID=$(python3 -c "import json, subprocess; devices = json.loads(subprocess.check_output(['xcrun', 'simctl', 'list', 'devices', 'available', '-j']).decode()); 
+          iphones = [d['udid'] for dev_type in devices['devices'] for d in devices['devices'][dev_type] if 'iPhone' in d['name']]; 
+          print(iphones[0] if iphones else '')")
+          echo "Booting device: $SIM_ID"
+          xcrun simctl boot "$SIM_ID" || true
+          xcrun simctl bootstatus "$SIM_ID" -b
           
           cd W3iOSEngine
-          # Run smoke test with timeout, ignore 124 code as expected if it doesn't exit on its own
-          timeout 180 ./gradlew :ios:launchIPhoneSimulator -x :shared:test -x :core:test || [ $? -eq 124 ]
+          # Use python to manage timeout and exit codes
+          python3 -c "
+import subprocess, sys
+try:
+    subprocess.run(['./gradlew', ':ios:launchIPhoneSimulator', '-x', ':shared:test', '-x', ':core:test'], timeout=180, check=True)
+except subprocess.TimeoutExpired:
+    print('Smoke test reached timeout, assuming success.')
+    sys.exit(0)
+except subprocess.CalledProcessError as e:
+    print(f'Gradle task failed with {e.returncode}')
+    sys.exit(e.returncode)
+"
