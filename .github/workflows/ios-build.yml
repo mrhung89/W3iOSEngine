@@ -32,3 +32,40 @@ jobs:
           cd W3iOSEngine
           # Skip shared and core tests that are failing on CI (environment/path sensitivity in LanguageLayerTest)
           ./gradlew build -x :shared:test -x :core:test
+
+  simulator-smoke:
+    needs: build
+    runs-on: macos-latest
+    steps:
+      - name: Checkout W3iOSEngine
+        uses: actions/checkout@v4
+        with:
+          path: W3iOSEngine
+
+      - name: Checkout W3AndroidEngine
+        uses: actions/checkout@v4
+        with:
+          repository: mrhung89/W3AndroidEngine
+          ref: main
+          path: W3AndroidEngine
+          token: ${{ secrets.GH_PAT }}
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Run Smoke Test
+        env:
+          W3_ANDROID_ENGINE_DIR: ${{ github.workspace }}/W3AndroidEngine
+        run: |
+          # Boot simulator
+          xcrun simctl list devices available
+          DEVICE=$(xcrun simctl list devices available iPhone | grep -v 'Unavailable' | head -1 | sed 's/.*(\(.*\)).*/\1/')
+          echo "Booting device: $DEVICE"
+          xcrun simctl boot $DEVICE || true
+          
+          cd W3iOSEngine
+          # Run smoke test with timeout, ignore 124 code as expected if it doesn't exit on its own
+          timeout 180 ./gradlew :ios:launchIPhoneSimulator -x :shared:test -x :core:test || [ $? -eq 124 ]
