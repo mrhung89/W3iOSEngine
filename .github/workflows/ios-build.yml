@@ -2,11 +2,12 @@ name: iOS Build
 
 on:
   push:
-  pull_request:
-  workflow_dispatch:
-  push:
+    branches:
+      - master
     tags:
       - 'v*'
+  pull_request:
+  workflow_dispatch:
 
 jobs:
   build:
@@ -68,55 +69,6 @@ jobs:
         run: |
           cd W3iOSEngine
           python3 Scripts/run_smoke_test.py
-
-  create-ipa:
-    needs: build
-    runs-on: macos-latest
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
-    steps:
-      - name: Checkout W3iOSEngine
-        uses: actions/checkout@v4
-        with:
-          path: W3iOSEngine
-
-      - name: Install Apple Certificate and Provisioning Profile
-        env:
-          P12_BASE64: ${{ secrets.P12_BASE64 }}
-          P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
-          PROVISIONING_PROFILE_BASE64: ${{ secrets.PROVISIONING_PROFILE_BASE64 }}
-          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
-        run: |
-          # Create temporary keychain
-          security create-keychain -p "$KEYCHAIN_PASSWORD" build.keychain
-          security default-keychain -s build.keychain
-          security unlock-keychain -p "$KEYCHAIN_PASSWORD" build.keychain
-          
-          # Import certificate
-          echo "$P12_BASE64" | base64 --decode > cert.p12
-          security import cert.p12 -k build.keychain -P "$P12_PASSWORD" -T /usr/bin/codesign
-          
-          # Install provisioning profile
-          echo "$PROVISIONING_PROFILE_BASE64" | base64 --decode > profile.mobileprovision
-          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
-          cp profile.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/
-
-      - name: Build IPA with Gradle
-        env:
-          W3_ANDROID_ENGINE_DIR: ${{ github.workspace }}/W3AndroidEngine
-        run: |
-          cd W3iOSEngine
-          ./gradlew :ios:createIPA -x :shared:test -x :core:test --no-daemon
-
-      - name: Upload IPA
-        uses: actions/upload-artifact@v4
-        with:
-          name: warsmash-ios-ipa
-          path: W3iOSEngine/ios/build/robovm/IOSLauncher.ipa
-          if-no-files-found: error
-
-      - name: Cleanup Keychain
-        if: always()
-        run: security delete-keychain build.keychain || true
 
   create-ipa:
     needs: build
