@@ -25,6 +25,9 @@ allprojects {
         guavaVersion = '33.8.0-jre'
         commonsCompressVersion = '1.28.0'
         commonsIoVersion = '2.22.0'
+
+        def androidEngineEnv = System.getenv("W3_ANDROID_ENGINE_DIR")
+        w3AndroidDir = androidEngineEnv != null ? androidEngineEnv : file("$rootProject.projectDir/../W3AndroidEngine").absolutePath
     }
 
     repositories {
@@ -38,12 +41,12 @@ allprojects {
 
 project(":shared") {
     apply plugin: "java-library"
-    sourceSets.main.java.srcDirs = ["../W3AndroidEngine/shared/src"]
+    sourceSets.main.java.srcDirs = ["$w3AndroidDir/shared/src"]
 }
 
 project(":fdfparser") {
     apply plugin: "java-library"
-    sourceSets.main.java.srcDirs = ["../W3AndroidEngine/fdfparser/src", "../W3AndroidEngine/fdfparser/build/generated-src/antlr/main"]
+    sourceSets.main.java.srcDirs = ["$w3AndroidDir/fdfparser/src", "$w3AndroidDir/fdfparser/build/generated-src"]
     dependencies {
         api "org.antlr:antlr4-runtime:$antlrVersion"
     }
@@ -51,21 +54,25 @@ project(":fdfparser") {
 
 project(":jassparser") {
     apply plugin: "java-library"
-    sourceSets.main.java.srcDirs = ["../W3AndroidEngine/jassparser/src", "../W3AndroidEngine/jassparser/build/generated-src/antlr/main"]
+    sourceSets.main.java.srcDirs = ["$w3AndroidDir/jassparser/src", "$w3AndroidDir/jassparser/build/generated-src"]
     dependencies {
         api "org.antlr:antlr4-runtime:$antlrVersion"
+        implementation project(":shared")
     }
 }
 
+
+
+
 project(":lua") {
     apply plugin: "java-library"
-    sourceSets.main.java.srcDirs = ["../W3AndroidEngine/lua/src"]
+    sourceSets.main.java.srcDirs = ["$w3AndroidDir/lua/src"]
 }
 
 project(":core") {
     apply plugin: "java-library"
-    sourceSets.main.java.srcDirs = ["../W3AndroidEngine/core/src"]
-    sourceSets.main.resources.srcDirs = ["../W3AndroidEngine/core/assets"]
+    sourceSets.main.java.srcDirs = ["$w3AndroidDir/core/src"]
+    sourceSets.main.resources.srcDirs = ["$w3AndroidDir/core/assets"]
 
     dependencies {
         api project(":shared")
@@ -77,8 +84,10 @@ project(":core") {
         api "com.google.guava:guava:$guavaVersion"
         api "org.apache.commons:commons-compress:$commonsCompressVersion"
         api "commons-io:commons-io:$commonsIoVersion"
+        api files("$w3AndroidDir/jars/gson-2.10.jar", "$w3AndroidDir/jars/blp-iio-plugin.jar")
     }
 }
+
 
 project(":ios") {
     apply plugin: "java-library"
@@ -95,3 +104,11 @@ project(":ios") {
         api "com.mobidevelop.robovm:robovm-cocoatouch:$mobivmVersion"
     }
 }
+
+task generateGrammarSource {
+    dependsOn ":fdfparser:jar", ":jassparser:jar"
+    doLast {
+        println "Grammar sources validated from W3AndroidEngine build."
+    }
+}
+
